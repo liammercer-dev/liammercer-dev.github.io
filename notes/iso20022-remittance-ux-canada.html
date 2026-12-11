@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ISO 20022 Remittance Fields and Digital Receipt Ergonomics in Canada | Liam Mercer</title>
+  <meta name="description" content="Toronto UX field note on turning structured ISO 20022 payment metadata into clear CAD receipts, reconciliation labels, and error-free transfer confirmations.">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Liam Mercer">
+  <link rel="canonical" href="https://liammercer-dev.github.io/notes/iso20022-remittance-ux-canada.html">
+  <style>
+    :root { --snow: #f9fafb; --card: #ffffff; --graphite: #1f2937; --slate: #475569; --maple: #b91c1c; --maple-tint: #fef2f2; --steel-line: #cbd5e1; --navy-ink: #0f172a; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--snow); color: var(--graphite); font-family: "Segoe UI", Optima, "Helvetica Neue", Arial, sans-serif; font-size: 16px; line-height: 1.66; }
+    .ca-masthead { background: var(--card); border-bottom: 1px solid var(--steel-line); border-left: 8px solid var(--maple); padding: 1.65rem 1.5rem; }
+    .masthead-wrap { max-width: 920px; margin: 0 auto; }
+    .top-nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.55rem; }
+    .region-tag { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--maple); }
+    .home-link { font-size: 0.88rem; color: var(--navy-ink); font-weight: 700; text-decoration: none; }
+    .ca-masthead h1 { font-family: Charter, Georgia, "Times New Roman", serif; font-size: 1.95rem; line-height: 1.22; color: var(--navy-ink); margin: 0 0 0.6rem; }
+    .byline-strip { font-size: 0.9rem; color: var(--slate); }
+    main.field-report { max-width: 920px; margin: 2rem auto 3rem; padding: 0 1.5rem; }
+    .context-callout { background: var(--maple-tint); border: 1px solid #fecaca; border-radius: 5px; padding: 1rem 1.2rem; margin-bottom: 1.6rem; font-size: 0.95rem; }
+    h2 { font-family: Charter, Georgia, serif; color: var(--navy-ink); font-size: 1.35rem; margin: 1.9rem 0 0.75rem; padding-bottom: 0.3rem; border-bottom: 2px solid var(--steel-line); }
+    table.receipt-spec { width: 100%; border-collapse: collapse; background: var(--card); margin: 1.1rem 0 1.6rem; font-size: 0.92rem; }
+    table.receipt-spec th, table.receipt-spec td { border: 1px solid var(--steel-line); padding: 0.65rem 0.8rem; text-align: left; vertical-align: top; }
+    table.receipt-spec th { background: #f1f5f9; color: var(--navy-ink); }
+    ul.ux-rules { background: var(--card); border: 1px solid var(--steel-line); padding: 1.15rem 1.4rem 1.15rem 2.2rem; margin: 1rem 0 1.7rem; }
+    ul.ux-rules li { margin-bottom: 0.55rem; }
+    .author-footer-card { background: #f1f5f9; border-left: 4px solid var(--slate); padding: 1rem 1.25rem; font-size: 0.9rem; color: var(--slate); margin-top: 2rem; }
+    footer.page-end { max-width: 920px; margin: 0 auto 2.5rem; padding: 0 1.5rem; font-size: 0.84rem; color: var(--slate); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
+    a { color: var(--maple); font-weight: 600; }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "ISO 20022 Remittance Fields and Digital Receipt Ergonomics in Canada",
+    "description": "Toronto UX field note on turning structured ISO 20022 payment metadata into clear CAD receipts, reconciliation labels, and error-free transfer confirmations.",
+    "inLanguage": "en-CA",
+    "datePublished": "2026-12-11",
+    "dateModified": "2026-12-11",
+    "author": {
+      "@type": "Person",
+      "name": "Liam Mercer",
+      "jobTitle": "Independent UX and Consumer Fintech Analyst",
+      "homeLocation": {
+        "@type": "Place",
+        "name": "Toronto, Canada"
+      }
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="ca-masthead">
+    <div class="masthead-wrap">
+      <div class="top-nav">
+        <span class="region-tag">Canadian Fintech UX Note #02 | Toronto, ON | 2026-12-11</span>
+        <a class="home-link" href="/">Return to Main Payments Note</a>
+      </div>
+      <h1>ISO 20022 Remittance Fields and Digital Receipt Ergonomics in Canada</h1>
+      <div class="byline-strip">By Liam Mercer | North American Payments &amp; Digital Product UX</div>
+    </div>
+  </header>
+  <main class="field-report">
+    <div class="context-callout">
+      <strong>Design premise:</strong> Modern Canadian clearing rails carry rich structured metadata, yet many web receipt pages still hide invoice identifiers, regional timestamps, and settlement states behind raw internal codes that confuse everyday account holders.
+    </div>
+    <p>When a household in Toronto or Montreal reviews a bank statement after paying a utility bill, renewing a municipal permit, or receiving a marketplace refund, the most frequent complaint is not transfer speed. It is cryptic transaction labelling. Legacy payment messages truncated merchant descriptors into cryptic sixteen-character abbreviations that forced people to dig through inbox folders just to recognise a legitimate charge.</p>
+    <h2>1. Translating ISO 20022 Structure Into Readable UI</h2>
+    <p>Modernisation programmes documented by <a href="https://www.payments.ca/" rel="noopener noreferrer">Payments Canada</a> adopt the ISO 20022 messaging standard specifically so payment instructions can travel alongside clean remittance fields, invoice references, and standardized party identifiers. On consumer rails supported by <a href="https://www.interac.ca/" rel="noopener noreferrer">Interac</a>, surfacing those structured attributes on web confirmation screens turns a receipt into an actionable record rather than a dead-end notification.</p>
+    <table class="receipt-spec">
+      <thead>
+        <tr>
+          <th>Receipt Component</th>
+          <th>Common Legacy Pitfall</th>
+          <th>Clear Canadian Web Pattern</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Counterparty Label</td>
+          <td>Truncated processor code or holding-company string</td>
+          <td>Verified trade name paired with legal entity reference</td>
+        </tr>
+        <tr>
+          <td>Amount &amp; Currency</td>
+          <td>Ambiguous dollar sign without ISO currency tag</td>
+          <td>Explicit CAD formatting with two fixed decimal places</td>
+        </tr>
+        <tr>
+          <td>Reference Identifier</td>
+          <td>Unselectable image badge or buried URL parameter</td>
+          <td>Plain-text monospace code with one-click copy action</td>
+        </tr>
+        <tr>
+          <td>Settlement Timestamp</td>
+          <td>UTC string misaligned with local banking day</td>
+          <td>Local regional clock (such as EST or PST) with ISO date</td>
+        </tr>
+      </tbody>
+    </table>
+    <h2>2. Aligning Disclosures With Retail Payment Oversight</h2>
+    <p>As retail payment service providers operate within the supervisory framework published by the <a href="https://www.bankofcanada.ca/" rel="noopener noreferrer">Bank of Canada</a>, consistent user-facing records also ease customer inquiries and dispute triage. Front-end teams can reinforce that clarity through three straightforward habits:</p>
+    <ul class="ux-rules">
+      <li><strong>Provide printable HTML receipts:</strong> Ensure confirmation views include clean print CSS so users can archive a PDF without sidebar menus or clipped totals.</li>
+      <li><strong>Keep status history immutable:</strong> Append dated status transitions (submitted, verified, settled) instead of overwriting the original timestamp in place.</li>
+      <li><strong>Support bilingual label parity where applicable:</strong> Reserve flexible container widths so English and French Canadian interface copy never wraps awkwardly on 360-pixel screens.</li>
+    </ul>
+    <p>Clean receipt typography costs almost nothing to engineer once data fields are structured properly, yet it dramatically reduces repeat support requests across consumer web portals. Paired with clear export options (CSV or PDF) for household budgeting and annual tax records, well-structured Canadian payment receipts become a quiet marker of operational reliability.</p>
+    <section class="author-footer-card">
+      <strong>About Liam Mercer:</strong> Independent UX and consumer fintech analyst based in Toronto, Ontario. Read the first Canadian payment rails overview on the <a href="/">home page</a>.
+    </section>
+  </main>
+  <footer class="page-end">
+    <span>Liam Mercer | Toronto, ON, Canada</span>
+    <span><a href="/">Home</a> | 2026-12-11</span>
+  </footer>
+</body>
+</html>
